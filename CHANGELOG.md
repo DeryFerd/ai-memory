@@ -11,8 +11,19 @@ version in [`docs/changelog/`](docs/changelog/):
 
 ## [Unreleased]
 
+### Added
+
+- Nix flake now builds an `x86_64-darwin` package so Intel Mac users have a Nix target matching the `macos-x86_64` release tarballs. (#3055)
+- The web session timeline accepts a `body_max_chars` query parameter, clamped to the same range as `/api/v1`, so browser operators can view larger observation bodies without changing the 4KB default. (#3056)
+- Eval reports now render cross-platform CPU hardware via `sysinfo` instead of parsing `/proc/cpuinfo`, so published benchmark numbers are auditable from Windows/macOS CI as well as Linux. (#3057)
+- The coding-v1 eval corpus gains a `coding-concurrency-supersession` question covering concurrent-write supersession (last write wins, superseded versions stay reachable) and exactly-once handoff baton claiming (409 on a bound session). (#3058)
+
 ### Fixed
 
+- Shell hooks now enforce `[capture] ignore_paths`, dropping tool events that name an ignored path before they reach spool, transport, or storage — matching the server-side capture policy native hooks already apply. The session-start handoff GET timeout was also shortened from 1.0s to 0.2s so script hooks honor invariant 5's ≤200ms hard-timeout budget. (#3051)
+- Refused unscoped writes when the active-project pointer is Mismatch: `resolve_write_args_with_cwd` now checks the Mismatch state before the cwd→repo_path short-circuit, so a coordinate that resolves to nothing cannot write into a cwd-matched project. (#3052)
+- `ai-memory run`'s legacy ai-jail path now scopes network access by server reach: loopback servers get `--forward-port` instead of the full `--network` grant the contract path already applied. (#3053)
+- Refused `purge-project --confirm` when neither `--project` nor `--project-id` names the target, so a mistyped confirmation from the wrong checkout cannot purge that directory's project. (#3054)
 - Redacted quoted `auth_header` and bare `token` values containing
   non-whitespace symbols (`@`, `#`, `$`, `!`, `;`, etc.) through their closing
   quote instead of skipping them or truncating at the symbol and leaving the
